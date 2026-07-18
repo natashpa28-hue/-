@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Детские писатели · викторина</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Comic Sans MS', 'Arial Rounded MT Bold', 'Segoe UI', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f9d423 0%, #ff4e50 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background-color: #fff9f0;
+            border-radius: 40px 40px 30px 30px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.25);
+            overflow: hidden;
+            position: relative;
+            border: 4px solid #ffb347;
+        }
+
+        .screen {
+            padding: 30px;
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .active {
+            display: block;
+        }
+
+        h1, h2 {
+            color: #c44536;
+            text-align: center;
+            margin-bottom: 20px;
+            font-weight: 700;
+        }
+
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 30px;
+            text-shadow: 3px 3px 0 #fde3a7;
+            letter-spacing: 2px;
+        }
+
+        h2 {
+            font-size: 2rem;
+            color: #2d4059;
+        }
+
+        p {
+            margin-bottom: 15px;
+            line-height: 1.6;
+        }
+
+        button {
+            background: linear-gradient(145deg, #f7971e, #ffd200);
+            color: #2d2d2d;
+            border: none;
+            border-radius: 60px;
+            padding: 14px 30px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 6px 0 #b45f06, 0 6px 12px rgba(0,0,0,0.2);
+            margin: 8px 5px;
+            letter-spacing: 0.5px;
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 0 #b45f06, 0 10px 20px rgba(0,0,0,0.25);
+        }
+
+        button:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #b45f06;
+        }
+
+        .btn-container {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 25px;
+        }
+
+        .welcome-content {
+            padding: 10px 0;
+        }
+
+        .welcome-image {
+            width: 170px;
+            height: 170px;
+            margin: 0 auto 20px;
+            background: radial-gradient(circle at 30% 30%, #ffb347, #e07c2c);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-size: 5rem;
+            box-shadow: 0 10px 0 #8f4b1a;
+            border: 5px solid #fde3a7;
+        }
+
+        .instructions {
+            background: #fef3d7;
+            border-radius: 30px;
+            padding: 22px;
+            margin: 20px 0;
+            border-left: 8px solid #f7971e;
+            text-align: left;
+            box-shadow: inset 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .instructions p {
+            font-size: 1.1rem;
+        }
+
+        .question-container {
+            margin-bottom: 20px;
+        }
+
+        .question-text {
+            font-size: 1.4rem;
+            margin-bottom: 20px;
+            font-weight: 700;
+            color: #1e3c4f;
+            background: #fcf3e6;
+            padding: 15px 20px;
+            border-radius: 40px;
+            border: 2px dashed #f7971e;
+        }
+
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option {
+            padding: 16px 20px;
+            background: white;
+            border: 3px solid #e0c9a6;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 3px 0 #c0a88a;
+        }
+
+        .option:hover {
+            background: #fff3e0;
+            border-color: #f7971e;
+            transform: scale(1.01);
+        }
+
+        .option input {
+            margin-right: 15px;
+            width: 20px;
+            height: 20px;
+            accent-color: #f7971e;
+            cursor: pointer;
+        }
+
+        .option label {
+            font-size: 1.15rem;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        .option.correct {
+            background: #b7e4c7;
+            border-color: #2d6a4f;
+            color: #0e3b2a;
+        }
+
+        .option.incorrect {
+            background: #f8d7da;
+            border-color: #b02a37;
+            color: #6b1e24;
+        }
+
+        .progress-container {
+            margin: 15px 0 10px;
+        }
+
+        .progress-bar {
+            height: 14px;
+            background: #ede0d4;
+            border-radius: 20px;
+            overflow: hidden;
+            border: 2px solid #d4b896;
+        }
+
+        .progress {
+            height: 100%;
+            background: linear-gradient(90deg, #f7971e, #ffd200);
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+
+        .timer {
+            text-align: center;
+            font-size: 1.4rem;
+            margin: 12px 0;
+            color: #c44536;
+            font-weight: bold;
+            background: #fee9c9;
+            padding: 8px 12px;
+            border-radius: 60px;
+            display: inline-block;
+            padding-left: 25px;
+            padding-right: 25px;
+        }
+
+        .timer-wrap {
+            display: flex;
+            justify-content: center;
+        }
+
+        .navigation {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        #completion-screen {
+            text-align: center;
+        }
+        .completion-info {
+            background: #fef3d7;
+            border-radius: 30px;
+            padding: 25px;
+            margin: 20px 0;
+        }
+
+        .form-group {
+            margin: 20px 0;
+        }
+        .form-group label {
+            font-size: 1.2rem;
+            font-weight: 600;
+            display: block;
+            margin-bottom: 8px;
+            color: #2d4059;
+        }
+        .form-group input {
+            padding: 16px 20px;
+            border-radius: 60px;
+            border: 3px solid #f7971e;
+            font-size: 1.2rem;
+            width: 80%;
+            max-width: 400px;
+            background: #fffdf7;
+            outline: none;
+            transition: 0.2s;
+        }
+        .form-group input:focus {
+            border-color: #c44536;
+            box-shadow: 0 0 0 4px #fde3a7;
+        }
+
+        .result-card {
+            background: linear-gradient(145deg, #f7971e, #e07c2c);
+            color: white;
+            padding: 25px;
+            border-radius: 60px;
+            margin: 20px 0;
+            box-shadow: 0 8px 0 #8f4b1a;
+        }
+        .result-stats {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin: 30px 0;
+        }
+        .stat {
+            background: #fef3d7;
+            padding: 15px 25px;
+            border-radius: 60px;
+            min-width: 120px;
+            box-shadow: inset 0 2px 8px rgba(0,0,0,0.05);
+            border: 3px solid #f7971e;
+        }
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: #c44536;
+        }
+        .stat-label {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #3d2b1a;
+        }
+
+        .feedback {
+            font-size: 1.5rem;
+            font-weight: 700;
+            padding: 15px;
+            border-radius: 60px;
+            background: #fef3d7;
+        }
+        .excellent { color: #1e7e34; }
+        .good { color: #b45f06; }
+        .poor { color: #a11f2c; }
+
+        @media (max-width: 768px) {
+            h1 { font-size: 2.2rem; }
+            .welcome-image { width: 130px; height: 130px; font-size: 4rem; }
+            .navigation { flex-direction: column; }
+            .navigation button { width: 100%; }
+        }
+        @media (max-width: 480px) {
+            .container { border-radius: 30px; }
+            .screen { padding: 18px; }
+            .option { padding: 14px; }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <!-- ПРИВЕТСТВИЕ -->
+    <div id="welcome-screen" class="screen active">
+        <h1>📚 Детские писатели</h1>
+        <div class="welcome-content">
+            <div class="welcome-image">📖</div>
+            <div class="instructions">
+                <h3 style="color:#b45f06; margin-bottom:12px;">✨ Добро пожаловать в мир книг!</h3>
+                <p>📝 Тебя ждут <strong>10 вопросов</strong> о любимых детских писателях.</p>
+                <p>✅ Читай внимательно и выбирай правильный ответ (или несколько).</p>
+                <p>⏱ Следи за временем — но не спеши, думай!</p>
+                <p>🏁 В конце введи своё имя и получи результат.</p>
+                <p style="margin-top:10px; background:#fde3a7; padding:8px 16px; border-radius:60px; display:inline-block;">🎯 Для детей 8–9 лет</p>
+            </div>
+            <p style="font-size:1.3rem;">Готов? Нажимай «Начать викторину»!</p>
+        </div>
+        <div class="btn-container">
+            <button id="start-btn">🚀 Начать викторину</button>
+        </div>
+    </div>
+
+    <!-- ВОПРОСЫ -->
+    <div id="quiz-screen" class="screen">
+        <h2>📌 Вопрос <span id="question-number">1</span> из <span id="total-questions">10</span></h2>
+        <div class="progress-container">
+            <div class="progress-bar">
+                <div class="progress" id="progress-bar"></div>
+            </div>
+        </div>
+        <div class="timer-wrap"><div class="timer" id="timer">00:00</div></div>
+        <div class="question-container">
+            <div class="question-text" id="question-text">Ваш вопрос?</div>
+            <div class="options-container" id="options-container"></div>
+        </div>
+        <div class="navigation">
+            <button id="prev-btn" disabled>◀ Назад</button>
+            <button id="next-btn">Следующий ▶</button>
+            <button id="complete-btn" style="display: none;">🏁 Завершить</button>
+        </div>
+    </div>
+
+    <!-- ЗАВЕРШЕНИЕ -->
+    <div id="completion-screen" class="screen">
+        <h2>🎉 Почти готово!</h2>
+        <div class="completion-info">
+            <p>Ты ответил на все вопросы про детских писателей!</p>
+            <p>📝 Впиши своё имя и фамилию, чтобы увидеть результат.</p>
+        </div>
+        <form id="completion-form">
+            <div class="form-group">
+                <label for="user-name">🧑‍🎓 Твоё имя и фамилия:</label>
+                <input type="text" id="user-name" required placeholder="Например: Аня Петрова">
+            </div>
+            <div class="btn-container">
+                <button type="submit">📊 Посмотреть результаты</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- РЕЗУЛЬТАТЫ -->
+    <div id="results-screen" class="screen">
+        <h2>🏆 Результаты</h2>
+        <div class="results-container">
+            <div class="result-card">
+                <h3 id="user-greeting" style="color:white;">Поздравляем!</h3>
+                <p style="color:#fff3d7;">Ты завершил викторину о детских писателях.</p>
+            </div>
+            <div class="result-stats">
+                <div class="stat"><div class="stat-value" id="correct-answers">0</div><div class="stat-label">✅ Правильно</div></div>
+                <div class="stat"><div class="stat-value" id="percentage">0%</div><div class="stat-label">📈 Успех</div></div>
+                <div class="stat"><div class="stat-value" id="time-spent">00:00</div><div class="stat-label">⏱ Время</div></div>
+            </div>
+            <div class="feedback" id="feedback-message"></div>
+            <div class="btn-container">
+                <button id="restart-btn">🔄 Пройти ещё раз</button>
+                <button id="review-btn">👀 Просмотреть ответы</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ========== ДАННЫЕ ВИКТОРИНЫ ==========
+    const quizData = {
+        title: "Детские писатели",
+        questions: [
+            {
+                id: 1,
+                type: "single",
+                text: "Кто написал сказку «Колобок»?",
+                options: [
+                    { text: "Александр Пушкин", correct: false },
+                    { text: "Народная (русская народная сказка)", correct: true },
+                    { text: "Корней Чуковский", correct: false }
+                ]
+            },
+            {
+                id: 2,
+                type: "single",
+                text: "Какой писатель придумал Чебурашку и крокодила Гену?",
+                options: [
+                    { text: "Самуил Маршак", correct: false },
+                    { text: "Эдуард Успенский", correct: true },
+                    { text: "Николай Носов", correct: false }
+                ]
+            },
+            {
+                id: 3,
+                type: "single",
+                text: "Кто автор стихотворения «Мойдодыр»?",
+                options: [
+                    { text: "Корней Чуковский", correct: true },
+                    { text: "Агния Барто", correct: false },
+                    { text: "Сергей Михалков", correct: false }
+                ]
+            },
+            {
+                id: 4,
+                type: "single",
+                text: "Герой какой книги — оловянный солдатик?",
+                options: [
+                    { text: "«Стойкий оловянный солдатик» (Ганс Христиан Андерсен)", correct: true },
+                    { text: "«Чиполлино»", correct: false },
+                    { text: "«Винни-Пух»", correct: false }
+                ]
+            },
+            {
+                id: 5,
+                type: "single",
+                text: "Кто написал «Винни-Пуха»?",
+                options: [
+                    { text: "Кеннет Грэм", correct: false },
+                    { text: "Алан Милн", correct: true },
+                    { text: "Редьярд Киплинг", correct: false }
+                ]
+            },
+            {
+                id: 6,
+                type: "multiple",
+                text: "Какие из этих сказок написал Александр Пушкин? (выбери все верные)",
+                options: [
+                    { text: "«Сказка о царе Салтане»", correct: true },
+                    { text: "«Сказка о рыбаке и рыбке»", correct: true },
+                    { text: "«Дюймовочка»", correct: false }
+                ]
+            },
+            {
+                id: 7,
+                type: "multiple",
+                text: "Кто из перечисленных писателей — русские поэты? (выбери все)",
+                options: [
+                    { text: "Агния Барто", correct: true },
+                    { text: "Самуил Маршак", correct: true },
+                    { text: "Туве Янссон", correct: false }
+                ]
+            },
+            {
+                id: 8,
+                type: "multiple",
+                text: "Какие книги принадлежат перу Николая Носова?",
+                options: [
+                    { text: "«Незнайка на Луне»", correct: true },
+                    { text: "«Приключения Незнайки и его друзей»", correct: true },
+                    { text: "«Карлсон, который живёт на крыше»", correct: false }
+                ]
+            },
+            {
+                id: 9,
+                type: "multiple",
+                text: "Кто написал сказки про Муми-троллей? (выбери все верные)",
+                options: [
+                    { text: "Туве Янссон", correct: true },
+                    { text: "Астрид Линдгрен", correct: false },
+                    { text: "Туве Янссон (да, это она)", correct: true }
+                ]
+            },
+            {
+                id: 10,
+                type: "multiple",
+                text: "Какие персонажи придумал Эдуард Успенский?",
+                options: [
+                    { text: "Чебурашка", correct: true },
+                    { text: "Крокодил Гена", correct: true },
+                    { text: "Пятачок", correct: false }
+                ]
+            }
+        ]
+    };
+
+    // ====== СОСТОЯНИЕ ======
+    let state = {
+        currentQuestion: 0,
+        userAnswers: Array(quizData.questions.length).fill(null),
+        shuffledOptions: [],
+        startTime: null,
+        timerInterval: null,
+        elapsedTime: 0,
+        userName: ''
+    };
+
+    // ====== DOM ======
+    const $ = (id) => document.getElementById(id);
+    const welcomeScreen = $('welcome-screen');
+    const quizScreen = $('quiz-screen');
+    const completionScreen = $('completion-screen');
+    const resultsScreen = $('results-screen');
+
+    const qNumber = $('question-number');
+    const qTotal = $('total-questions');
+    const qText = $('question-text');
+    const qOptions = $('options-container');
+    const progressBar = $('progress-bar');
+    const timerEl = $('timer');
+    const prevBtn = $('prev-btn');
+    const nextBtn = $('next-btn');
+    const completeBtn = $('complete-btn');
+
+    const rGreeting = $('user-greeting');
+    const rCorrect = $('correct-answers');
+    const rPercent = $('percentage');
+    const rTime = $('time-spent');
+    const rFeedback = $('feedback-message');
+
+    // ====== ВСПОМОГАТЕЛЬНЫЕ ======
+    function shuffleArray(arr) {
+        const a = [...arr];
+        for (let i = a.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+    }
+
+    function showScreen(screen) {
+        [welcomeScreen, quizScreen, completionScreen, resultsScreen].forEach(s => s.classList.remove('active'));
+        screen.classList.add('active');
+    }
+
+    function formatTime(seconds) {
+        const m = Math.floor(seconds / 60);
+        const s = seconds % 60;
+        return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    // ====== ТАЙМЕР ======
+    function startTimer() {
+        if (state.timerInterval) clearInterval(state.timerInterval);
+        state.startTime = Date.now() - state.elapsedTime * 1000;
+        state.timerInterval = setInterval(() => {
+            state.elapsedTime = Math.floor((Date.now() - state.startTime) / 1000);
+            timerEl.textContent = formatTime(state.elapsedTime);
+        }, 200);
+    }
+
+    function stopTimer() {
+        if (state.timerInterval) {
+            clearInterval(state.timerInterval);
+            state.timerInterval = null;
+        }
+    }
+
+    // ====== ОТОБРАЖЕНИЕ ВОПРОСА ======
+    function showQuestion(index) {
+        const q = quizData.questions[index];
+        state.currentQuestion = index;
+
+        qNumber.textContent = index + 1;
+        qTotal.textContent = quizData.questions.length;
+        qText.textContent = q.text;
+
+        const progress = ((index + 1) / quizData.questions.length) * 100;
+        progressBar.style.width = progress + '%';
+
+        const shuffled = state.shuffledOptions[index];
+        const selected = state.userAnswers[index] || [];
+
+        qOptions.innerHTML = '';
+
+        shuffled.forEach((opt, idx) => {
+            const div = document.createElement('div');
+            div.className = 'option';
+
+            const input = document.createElement('input');
+            input.type = q.type === 'single' ? 'radio' : 'checkbox';
+            input.name = `q${q.id}`;
+            input.value = idx;
+            input.id = `opt-${index}-${idx}`;
+
+            if (selected.includes(idx)) {
+                input.checked = true;
+            }
+
+            const label = document.createElement('label');
+            label.htmlFor = input.id;
+            label.textContent = opt.text;
+
+            div.appendChild(input);
+            div.appendChild(label);
+            qOptions.appendChild(div);
+
+            input.addEventListener('change', () => {
+                let currentSelected = [];
+                if (q.type === 'single') {
+                    if (input.checked) currentSelected = [idx];
+                } else {
+                    const checks = qOptions.querySelectorAll('input:checked');
+                    currentSelected = Array.from(checks).map(el => parseInt(el.value));
+                }
+                state.userAnswers[index] = currentSelected;
+            });
+        });
+
+        prevBtn.disabled = (index === 0);
+        const isLast = (index === quizData.questions.length - 1);
+        nextBtn.style.display = isLast ? 'none' : 'inline-block';
+        completeBtn.style.display = isLast ? 'inline-block' : 'none';
+    }
+
+    // ====== НАВИГАЦИЯ ======
+    function goToNext() {
+        if (state.currentQuestion < quizData.questions.length - 1) {
+            showQuestion(state.currentQuestion + 1);
+        }
+    }
+
+    function goToPrev() {
+        if (state.currentQuestion > 0) {
+            showQuestion(state.currentQuestion - 1);
+        }
+    }
+
+    function goToCompletion() {
+        stopTimer();
+        showScreen(completionScreen);
+    }
+
+    // ====== РЕЗУЛЬТАТЫ ======
+    function showResults() {
+        let correctCount = 0;
+        quizData.questions.forEach((q, idx) => {
+            const userAns = state.userAnswers[idx];
+            if (!userAns || userAns.length === 0) return;
+            const shuffled = state.shuffledOptions[idx];
+            const correctIdx = shuffled.map((opt, i) => opt.correct ? i : null).filter(i => i !== null);
+            const sortedUser = [...userAns].sort();
+            const sortedCorrect = [...correctIdx].sort();
+            if (sortedUser.length === sortedCorrect.length && 
+                sortedUser.every((v, i) => v === sortedCorrect[i])) {
+                correctCount++;
+            }
+        });
+
+        const total = quizData.questions.length;
+        const percent = Math.round((correctCount / total) * 100);
+
+        rCorrect.textContent = correctCount;
+        rPercent.textContent = percent + '%';
+        rTime.textContent = formatTime(state.elapsedTime);
+
+        const name = state.userName || 'Друг книг';
+        rGreeting.textContent = `🎈 Поздравляем, ${name}!`;
+
+        let msg, cls;
+        if (percent >= 90) { msg = '🌟 Ты знаток детской литературы! Отлично!'; cls = 'excellent'; }
+        else if (percent >= 70) { msg = '📚 Хорошо! Ты много знаешь о писателях!'; cls = 'good'; }
+        else if (percent >= 50) { msg = '📖 Неплохо! Почитай ещё книг и попробуй снова!'; cls = 'good'; }
+        else { msg = '📗 Не расстраивайся! Почитай сказки и возвращайся!'; cls = 'poor'; }
+
+        rFeedback.textContent = msg;
+        rFeedback.className = `feedback ${cls}`;
+
+        showScreen(resultsScreen);
+    }
+
+    // ====== ЗАПУСК ВИКТОРИНЫ ======
+    function startQuiz() {
+        // Сбрасываем состояние
+        state.currentQuestion = 0;
+        state.userAnswers = Array(quizData.questions.length).fill(null);
+        state.elapsedTime = 0;
+        state.userName = '';
+        
+        // Перемешиваем варианты для всех вопросов
+        state.shuffledOptions = quizData.questions.map(q => shuffleArray([...q.options]));
+        
+        // Очищаем localStorage
+        localStorage.removeItem('quizProgress');
+        
+        // Показываем первый вопрос
+        showQuestion(0);
+        
+        // Запускаем таймер
+        startTimer();
+        
+        // Переключаем экран
+        showScreen(quizScreen);
+    }
+
+    // ====== ПРОСМОТР ОТВЕТОВ ======
+    function reviewAnswers() {
+        showScreen(quizScreen);
+        state.currentQuestion = 0;
+        showQuestion(0);
+        
+        // Блокируем все инпуты
+        document.querySelectorAll('#options-container input').forEach(inp => inp.disabled = true);
+        
+        // Подсвечиваем правильные/неправильные
+        highlightCurrentAnswers();
+
+        // Переназначаем кнопки для навигации в режиме просмотра
+        nextBtn.onclick = function() {
+            if (state.currentQuestion < quizData.questions.length - 1) {
+                state.currentQuestion++;
+                showQuestion(state.currentQuestion);
+                document.querySelectorAll('#options-container input').forEach(inp => inp.disabled = true);
+                highlightCurrentAnswers();
+            }
+        };
+        prevBtn.onclick = function() {
+            if (state.currentQuestion > 0) {
+                state.currentQuestion--;
+                showQuestion(state.currentQuestion);
+                document.querySelectorAll('#options-container input').forEach(inp => inp.disabled = true);
+                highlightCurrentAnswers();
+            }
+        };
+        completeBtn.onclick = showResults;
+        completeBtn.style.display = 'inline-block';
+        nextBtn.style.display = 'inline-block';
+    }
+
+    function highlightCurrentAnswers() {
+        const index = state.currentQuestion;
+        const shuffled = state.shuffledOptions[index];
+        const options = qOptions.querySelectorAll('.option');
+        
+        options.forEach((div) => {
+            const inp = div.querySelector('input');
+            if (!inp) return;
+            const val = parseInt(inp.value);
+            const isCorrect = shuffled[val].correct;
+            const isSelected = state.userAnswers[index] && state.userAnswers[index].includes(val);
+
+            if (isCorrect) div.classList.add('correct');
+            else if (isSelected && !isCorrect) div.classList.add('incorrect');
+        });
+    }
+
+    // ====== ПЕРЕЗАПУСК ======
+    function restartQuiz() {
+        stopTimer();
+        startQuiz();
+    }
+
+    // ====== ИНИЦИАЛИЗАЦИЯ ======
+    function init() {
+        // Перемешиваем варианты при загрузке
+        state.shuffledOptions = quizData.questions.map(q => shuffleArray([...q.options]));
+
+        // Кнопка "Начать викторину"
+        document.getElementById('start-btn').addEventListener('click', startQuiz);
+
+        // Кнопки навигации
+        nextBtn.addEventListener('click', goToNext);
+        prevBtn.addEventListener('click', goToPrev);
+        completeBtn.addEventListener('click', goToCompletion);
+
+        // Форма завершения
+        document.getElementById('completion-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const nameInput = document.getElementById('user-name');
+            state.userName = nameInput.value.trim() || 'Друг книг';
+            showResults();
+        });
+
+        // Кнопки результатов
+        document.getElementById('restart-btn').addEventListener('click', restartQuiz);
+        document.getElementById('review-btn').addEventListener('click', reviewAnswers);
+
+        // Показываем приветственный экран
+        showScreen(welcomeScreen);
+    }
+
+    // Запускаем при загрузке страницы
+    document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
